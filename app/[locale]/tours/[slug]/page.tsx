@@ -3,6 +3,9 @@ import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import BookingForm from "../../../../components/BookingForm";
 import TourGalleryCarousel from "../../../../components/TourGalleryCarousel";
+import RichTourText, {
+  formatInlineBold,
+} from "../../../../components/RichTourText";
 import {
   MapPin,
   Clock,
@@ -206,9 +209,10 @@ export default async function TourDetailsPage({
                 <h2 className="text-xl font-extrabold text-slate-900 mb-3">
                   Overview
                 </h2>
-                <p className="text-slate-700 text-sm md:text-base leading-relaxed">
-                  {summary}
-                </p>
+                <RichTourText
+                  content={summary}
+                  className="text-sm md:text-base"
+                />
               </div>
 
               {highlightsList.length > 0 && (
@@ -221,7 +225,7 @@ export default async function TourDetailsPage({
                     {highlightsList.map((item, idx) => (
                       <li key={idx} className="flex items-start gap-2">
                         <span className="w-1.5 h-1.5 rounded-full bg-amber-500 mt-2 shrink-0" />
-                        <span>{item}</span>
+                        <span>{formatInlineBold(item)}</span>
                       </li>
                     ))}
                   </ul>
@@ -234,9 +238,10 @@ export default async function TourDetailsPage({
               <h2 className="text-2xl font-extrabold text-slate-900 mb-5">
                 {t("itinerary")}
               </h2>
-              <div className="text-slate-700 leading-relaxed whitespace-pre-line text-sm md:text-base">
-                {description}
-              </div>
+              <RichTourText
+                content={description}
+                className="text-sm md:text-base"
+              />
             </div>
 
             {/* Prices Quoted Per Person */}
@@ -252,7 +257,7 @@ export default async function TourDetailsPage({
                       key={idx}
                       className="px-4 py-3 text-sm font-semibold text-slate-800 bg-slate-50/60"
                     >
-                      {line}
+                      {formatInlineBold(line)}
                     </div>
                   ))}
                 </div>
@@ -273,7 +278,7 @@ export default async function TourDetailsPage({
                     {includedList.map((item, idx) => (
                       <li key={idx} className="flex items-start gap-2.5">
                         <Check className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
-                        <span>{item}</span>
+                        <span>{formatInlineBold(item)}</span>
                       </li>
                     ))}
                   </ul>
@@ -290,7 +295,7 @@ export default async function TourDetailsPage({
                     {excludedList.map((item, idx) => (
                       <li key={idx} className="flex items-start gap-2.5">
                         <X className="w-4 h-4 text-red-500 shrink-0 mt-0.5" />
-                        <span>{item}</span>
+                        <span>{formatInlineBold(item)}</span>
                       </li>
                     ))}
                   </ul>
