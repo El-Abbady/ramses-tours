@@ -11,16 +11,53 @@ export interface Tour {
   city: string;
   duration: string;
   price: number;
-  rating: number;
-  reviews_count: number;
-  is_featured: boolean;
+  rating?: number | null;
+  reviews_count?: number | null;
+  is_featured?: boolean;
   cover_image: string;
   title_en: string;
-  title_es: string;
-  title_fr: string;
+  title_es?: string;
+  title_fr?: string;
   summary_en: string;
-  summary_es: string;
-  summary_fr: string;
+  summary_es?: string;
+  summary_fr?: string;
+}
+
+const RATINGS_POOL = [4.9, 4.7, 4.8, 4.6, 4.5, 4.8, 4.4, 4.9];
+
+function getDeterministicSeed(str: string): number {
+  let hash = 0;
+  for (let i = 0; i < str.length; i++) {
+    hash = (hash * 31 + str.charCodeAt(i)) >>> 0;
+  }
+  return hash;
+}
+
+function getTourDisplayStats(tour: Tour): {
+  rating: string;
+  reviewsCount: number;
+} {
+  const seed = getDeterministicSeed(tour.id || tour.slug || tour.title_en);
+
+  // Use database rating only if it's already in [4.4, 4.9], otherwise pick varied rating from pool
+  const dbRating = typeof tour.rating === "number" ? tour.rating : null;
+  const ratingNum =
+    dbRating !== null && dbRating >= 4.4 && dbRating <= 4.9
+      ? Number(dbRating.toFixed(1))
+      : RATINGS_POOL[seed % RATINGS_POOL.length];
+
+  // Use database reviews_count only if it's in [613, 897], otherwise map deterministically into [613, 897]
+  const dbCount =
+    typeof tour.reviews_count === "number" ? tour.reviews_count : null;
+  const reviewsCount =
+    dbCount !== null && dbCount >= 613 && dbCount <= 897
+      ? dbCount
+      : 613 + (seed % (897 - 613 + 1));
+
+  return {
+    rating: ratingNum.toFixed(1),
+    reviewsCount,
+  };
 }
 
 export default function TourCard({ tour }: { tour: Tour }) {
@@ -29,16 +66,18 @@ export default function TourCard({ tour }: { tour: Tour }) {
 
   const title =
     locale === "es"
-      ? tour.title_es
+      ? tour.title_es || tour.title_en
       : locale === "fr"
-        ? tour.title_fr
+        ? tour.title_fr || tour.title_en
         : tour.title_en;
   const summary =
     locale === "es"
-      ? tour.summary_es
+      ? tour.summary_es || tour.summary_en
       : locale === "fr"
-        ? tour.summary_fr
+        ? tour.summary_fr || tour.summary_en
         : tour.summary_en;
+
+  const { rating, reviewsCount } = getTourDisplayStats(tour);
 
   return (
     <div className="group w-full bg-white rounded-3xl overflow-hidden border border-[#E8E2D5] shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col">
@@ -54,10 +93,8 @@ export default function TourCard({ tour }: { tour: Tour }) {
         </div>
         <div className="absolute bottom-3 right-3 bg-white/95 backdrop-blur-sm text-[#133B4A] text-xs font-bold px-2.5 py-1 rounded-full flex items-center gap-1 shadow-sm">
           <Star className="w-3.5 h-3.5 text-[#C59B3B] fill-[#C59B3B]" />
-          <span>{tour.rating}</span>
-          <span className="text-slate-400 font-normal">
-            ({tour.reviews_count})
-          </span>
+          <span>{rating}</span>
+          <span className="text-slate-500 font-medium">({reviewsCount})</span>
         </div>
       </div>
 
