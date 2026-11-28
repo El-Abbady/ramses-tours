@@ -293,7 +293,7 @@ export default function BookingForm({
           className="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs py-3 rounded-xl transition-colors flex items-center justify-center gap-2"
         >
           <MessageCircle className="w-4 h-4" />
-          <span>Instant Chat on WhatsApp (+20 15 08842101)</span>
+          <span>Instant Chat on WhatsApp</span>
         </a>
 
         <div className="flex items-center justify-center gap-1.5 text-[11px] text-slate-400 pt-1">
