@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { createClient } from "@/lib/supabase/client";
 import {
@@ -18,6 +18,16 @@ interface BookingFormProps {
   pricePerPerson: number;
 }
 
+function getTomorrowLocalIsoDate(): string {
+  const tomorrow = new Date();
+  tomorrow.setHours(0, 0, 0, 0);
+  tomorrow.setDate(tomorrow.getDate() + 1);
+  const year = tomorrow.getFullYear();
+  const month = String(tomorrow.getMonth() + 1).padStart(2, "0");
+  const day = String(tomorrow.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
 export default function BookingForm({
   tourId,
   tourTitle,
@@ -26,6 +36,14 @@ export default function BookingForm({
   const t = useTranslations("Booking");
   const locale = useLocale();
   const supabase = createClient();
+
+  const [minTravelDate, setMinTravelDate] = useState<string>(() =>
+    getTomorrowLocalIsoDate(),
+  );
+
+  useEffect(() => {
+    setMinTravelDate(getTomorrowLocalIsoDate());
+  }, []);
 
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
@@ -40,10 +58,10 @@ export default function BookingForm({
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState("");
 
-  const now = new Date();
-  const today = new Date(now.getTime() - now.getTimezoneOffset() * 60000)
-    .toISOString()
-    .split("T")[0];
+  const clampFutureDate = (value: string) => {
+    if (!value) return "";
+    return value < minTravelDate ? minTravelDate : value;
+  };
 
   const estimatedTotal =
     adults * pricePerPerson + children * (pricePerPerson * 0.5);
@@ -52,8 +70,9 @@ export default function BookingForm({
     e.preventDefault();
     setError("");
 
-    if (!travelDate || travelDate < today) {
-      setError("Please select today or a future date for your trip.");
+    const safeDate = clampFutureDate(travelDate);
+    if (!safeDate || safeDate < minTravelDate) {
+      setError("Please choose a future date for your trip.");
       return;
     }
 
@@ -66,7 +85,7 @@ export default function BookingForm({
       email: email.trim() || "Not provided",
       phone,
       nationality,
-      travel_date: travelDate,
+      travel_date: safeDate,
       adults,
       children,
       notes,
@@ -198,11 +217,13 @@ export default function BookingForm({
               </span>
             </label>
             <input
+              key={minTravelDate}
               type="date"
               required
-              min={today}
+              min={minTravelDate}
               value={travelDate}
-              onChange={(e) => setTravelDate(e.target.value)}
+              onChange={(e) => setTravelDate(clampFutureDate(e.target.value))}
+              onBlur={(e) => setTravelDate(clampFutureDate(e.target.value))}
               className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:border-amber-500"
             />
           </div>

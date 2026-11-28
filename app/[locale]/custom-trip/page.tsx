@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "@/i18n/routing";
 import {
   Compass,
@@ -49,7 +49,25 @@ const ACCOMMODATION_TIERS = [
 
 const GUIDE_LANGUAGES = ["English", "Español", "Français"];
 
+function getTomorrowLocalIsoDate(): string {
+  const tomorrow = new Date();
+  tomorrow.setHours(0, 0, 0, 0);
+  tomorrow.setDate(tomorrow.getDate() + 1);
+  const year = tomorrow.getFullYear();
+  const month = String(tomorrow.getMonth() + 1).padStart(2, "0");
+  const day = String(tomorrow.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
 export default function CustomTripPage() {
+  const [minArrivalDate, setMinArrivalDate] = useState<string>(() =>
+    getTomorrowLocalIsoDate(),
+  );
+
+  useEffect(() => {
+    setMinArrivalDate(getTomorrowLocalIsoDate());
+  }, []);
+
   const [selectedDestinations, setSelectedDestinations] = useState<string[]>([
     "Cairo & Giza Pyramids",
     "Luxor (East & West Bank)",
@@ -81,7 +99,13 @@ export default function CustomTripPage() {
     }
   };
 
+  const normalizeFutureDate = (value: string) => {
+    if (!value) return "";
+    return value < minArrivalDate ? minArrivalDate : value;
+  };
+
   const buildTripSummary = () => {
+    const safeDate = normalizeFutureDate(arrivalDate);
     return [
       `Hello Ramess Tours! I would like to plan a Custom Egypt Trip:`,
       ``,
@@ -89,7 +113,7 @@ export default function CustomTripPage() {
       email ? `*Email:* ${email}` : null,
       phone ? `*WhatsApp / Phone:* ${phone}` : null,
       `*Destinations:* ${selectedDestinations.length > 0 ? selectedDestinations.join(", ") : "Flexible"}`,
-      `*Arrival Date:* ${arrivalDate || "Flexible"}`,
+      `*Arrival Date:* ${safeDate || "Flexible"}`,
       `*Duration:* ${duration}`,
       `*Travelers:* ${adults} Adult(s)${childrenCount > 0 ? `, ${childrenCount} Child(ren)` : ""}`,
       `*Guide Language:* ${guideLanguage}`,
@@ -104,11 +128,19 @@ export default function CustomTripPage() {
 
   const handleWhatsAppSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (arrivalDate && arrivalDate < minArrivalDate) {
+      setArrivalDate(minArrivalDate);
+      return;
+    }
     const message = encodeURIComponent(buildTripSummary());
     window.open(`https://wa.me/201508842101?text=${message}`, "_blank");
   };
 
   const handleEmailSubmit = () => {
+    if (arrivalDate && arrivalDate < minArrivalDate) {
+      setArrivalDate(minArrivalDate);
+      return;
+    }
     const subject = encodeURIComponent(
       `Custom Egypt Trip Request - ${fullName || "Ramess Tours Guest"} (${duration})`,
     );
@@ -218,9 +250,16 @@ export default function CustomTripPage() {
                   </label>
                   <div className="relative">
                     <input
+                      key={minArrivalDate}
                       type="date"
+                      min={minArrivalDate}
                       value={arrivalDate}
-                      onChange={(e) => setArrivalDate(e.target.value)}
+                      onChange={(e) =>
+                        setArrivalDate(normalizeFutureDate(e.target.value))
+                      }
+                      onBlur={(e) =>
+                        setArrivalDate(normalizeFutureDate(e.target.value))
+                      }
                       className="w-full bg-[#FAF9F6] border border-[#E2DBD0] focus:border-[#133B4A] rounded-2xl px-4 py-3 text-sm text-slate-900 focus:outline-none"
                     />
                   </div>
