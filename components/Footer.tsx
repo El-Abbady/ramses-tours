@@ -46,7 +46,7 @@ export default function Footer() {
               </a>
 
               <a
-                href="https://www.facebook.com/ramesstours"
+                href="https://www.facebook.com/ramesss101"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Ramess Tours on Facebook"
@@ -130,7 +130,7 @@ export default function Footer() {
                   className="flex items-center gap-3 hover:text-[#C59B3B] transition-colors"
                 >
                   <MessageCircle className="w-4 h-4 text-[#C59B3B] shrink-0" />
-                  <span>+20 15 08842101 (WhatsApp 24/7)</span>
+                  <span>+2 0150 8842 101 (WhatsApp 24/7)</span>
                 </a>
               </li>
               <li>
