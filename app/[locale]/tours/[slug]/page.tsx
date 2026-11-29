@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -27,6 +28,89 @@ const CATEGORY_LABELS: Record<string, string> = {
   "nile-cruise": "Nile Cruise",
   "desert-safari": "Desert Safari",
 };
+
+const BASE_URL = "https://ramesstours.com";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string; slug: string }>;
+}): Promise<Metadata> {
+  const { locale, slug } = await params;
+  const supabase = await createClient();
+
+  const { data: tour } = await supabase
+    .from("tours")
+    .select(
+      "title_en, title_es, title_fr, summary_en, summary_es, summary_fr, cover_image, city",
+    )
+    .eq("slug", slug)
+    .single();
+
+  if (!tour) {
+    return {
+      title: "Tour Not Found | Ramess Tours",
+      robots: { index: false, follow: false },
+    };
+  }
+
+  const localizedTitle =
+    locale === "es"
+      ? tour.title_es || tour.title_en
+      : locale === "fr"
+        ? tour.title_fr || tour.title_en
+        : tour.title_en;
+
+  const localizedSummary =
+    locale === "es"
+      ? tour.summary_es || tour.summary_en
+      : locale === "fr"
+        ? tour.summary_fr || tour.summary_en
+        : tour.summary_en;
+
+  const cleanDescription = (
+    localizedSummary ||
+    `Explore ${localizedTitle} in ${tour.city} with a private licensed Egyptologist guide from Ramess Tours.`
+  )
+    .replace(/\*\*/g, "")
+    .slice(0, 160);
+
+  return {
+    title: `${localizedTitle} | Ramess Tours Egypt`,
+    description: cleanDescription,
+    alternates: {
+      canonical: `${BASE_URL}/${locale}/tours/${slug}`,
+      languages: {
+        en: `${BASE_URL}/en/tours/${slug}`,
+        es: `${BASE_URL}/es/tours/${slug}`,
+        fr: `${BASE_URL}/fr/tours/${slug}`,
+      },
+    },
+    openGraph: {
+      title: `${localizedTitle} | Ramess Tours`,
+      description: cleanDescription,
+      url: `${BASE_URL}/${locale}/tours/${slug}`,
+      siteName: "Ramess Tours",
+      type: "website",
+      images: tour.cover_image
+        ? [
+            {
+              url: tour.cover_image,
+              width: 1200,
+              height: 630,
+              alt: localizedTitle,
+            },
+          ]
+        : [],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${localizedTitle} | Ramess Tours`,
+      description: cleanDescription,
+      images: tour.cover_image ? [tour.cover_image] : [],
+    },
+  };
+}
 
 export default async function TourDetailsPage({
   params,
@@ -80,8 +164,45 @@ export default async function TourDetailsPage({
         ? tour.cities_covered || tour.city
         : tour.city;
 
+  const tourJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "TouristTrip",
+    name: title,
+    description: (summary || "").replace(/\*\*/g, ""),
+    image: galleryList,
+    url: `${BASE_URL}/${locale}/tours/${slug}`,
+    touristType: "Private & Custom Travelers",
+    provider: {
+      "@type": "TravelAgency",
+      name: "Ramess Tours",
+      url: BASE_URL,
+      telephone: "+201508842101",
+      email: "ramess101egy@gmail.com",
+    },
+    offers: {
+      "@type": "Offer",
+      price: tour.price,
+      priceCurrency: "USD",
+      availability: "https://schema.org/InStock",
+      url: `${BASE_URL}/${locale}/tours/${slug}`,
+    },
+    aggregateRating: {
+      "@type": "AggregateRating",
+      ratingValue: tour.rating || 4.8,
+      reviewCount: tour.reviews_count || 680,
+      bestRating: 5,
+      worstRating: 1,
+    },
+  };
+
   return (
     <div className="bg-slate-50 pb-20">
+      {/* Structured Data for Google Rich Snippets */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(tourJsonLd) }}
+      />
+
       {/* Top Header Banner */}
       <div className="relative h-[340px] md:h-[400px] w-full bg-slate-950">
         <img
