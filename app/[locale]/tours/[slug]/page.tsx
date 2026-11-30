@@ -3,7 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import BookingForm from "../../../../components/BookingForm";
-import MobileBookingDrawer from "../../../../components/MobileBookingDrawer";
+import MobileStickyBookingBar from "../../../../components/MobileStickyBookingBar";
 import ReviewForm from "../../../../components/ReviewForm";
 import TourGalleryCarousel from "../../../../components/TourGalleryCarousel";
 import RichTourText, {
@@ -229,7 +229,7 @@ export default async function TourDetailsPage({
   }
 
   return (
-    <div className="bg-slate-50 pb-36 lg:pb-20">
+    <div className="bg-slate-50 pb-20">
       {/* Structured Data for Google Rich Snippets */}
       <script
         type="application/ld+json"
@@ -295,6 +295,12 @@ export default async function TourDetailsPage({
             {/* Large Carousel Gallery */}
             <TourGalleryCarousel images={galleryList} title={title} />
 
+            {/* Mobile Sticky Booking Bar right under Gallery; sticks under Header on scroll */}
+            <MobileStickyBookingBar
+              pricePerPerson={tour.price}
+              targetId="mobile-booking-form"
+            />
+
             {/* Quick Facts Box */}
             <div className="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
               <div className="flex items-start gap-3">
@@ -358,6 +364,15 @@ export default async function TourDetailsPage({
                   </span>
                 </div>
               </div>
+            </div>
+
+            {/* Mobile Booking Form: Above Itinerary, Pricing, Included/Excluded & Reviews */}
+            <div id="mobile-booking-form" className="lg:hidden">
+              <BookingForm
+                tourId={tour.id}
+                tourTitle={tour.title_en}
+                pricePerPerson={tour.price}
+              />
             </div>
 
             {/* Overview & Highlights */}
@@ -521,7 +536,7 @@ export default async function TourDetailsPage({
           </div>
 
           {/* Right Column: Desktop Sticky Booking Form */}
-          <div id="booking-form" className="hidden lg:block lg:col-span-1">
+          <div className="hidden lg:block lg:col-span-1">
             <BookingForm
               tourId={tour.id}
               tourTitle={tour.title_en}
@@ -530,13 +545,6 @@ export default async function TourDetailsPage({
           </div>
         </div>
       </div>
-
-      {/* Mobile Sticky Bottom Bar + Slide-Up Booking Drawer */}
-      <MobileBookingDrawer
-        tourId={tour.id}
-        tourTitle={tour.title_en}
-        pricePerPerson={tour.price}
-      />
     </div>
   );
 }
