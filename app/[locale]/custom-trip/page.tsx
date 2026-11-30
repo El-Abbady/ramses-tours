@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "@/i18n/routing";
 import {
   Compass,
@@ -49,6 +49,48 @@ const ACCOMMODATION_TIERS = [
 
 const GUIDE_LANGUAGES = ["English", "Español", "Français"];
 
+const FALLBACK_COUNTRIES = [
+  "United States",
+  "United Kingdom",
+  "Canada",
+  "Australia",
+  "France",
+  "Spain",
+  "Germany",
+  "Italy",
+  "Netherlands",
+  "Belgium",
+  "Switzerland",
+  "Brazil",
+  "Mexico",
+  "Argentina",
+  "Japan",
+  "India",
+  "United Arab Emirates",
+  "Saudi Arabia",
+  "Kuwait",
+  "Egypt",
+];
+
+function getAllCountryNames(): string[] {
+  try {
+    const regionNames = new Intl.DisplayNames(["en"], { type: "region" });
+    const names: string[] = [];
+    for (let i = 65; i <= 90; i++) {
+      for (let j = 65; j <= 90; j++) {
+        const code = String.fromCharCode(i, j);
+        const name = regionNames.of(code);
+        if (name && name !== code && !name.toLowerCase().includes("unknown")) {
+          names.push(name);
+        }
+      }
+    }
+    return Array.from(new Set(names)).sort((a, b) => a.localeCompare(b));
+  } catch {
+    return FALLBACK_COUNTRIES.sort((a, b) => a.localeCompare(b));
+  }
+}
+
 function getTomorrowLocalIsoDate(): string {
   const tomorrow = new Date();
   tomorrow.setHours(0, 0, 0, 0);
@@ -60,6 +102,8 @@ function getTomorrowLocalIsoDate(): string {
 }
 
 export default function CustomTripPage() {
+  const countries = useMemo(() => getAllCountryNames(), []);
+
   const [minArrivalDate, setMinArrivalDate] = useState<string>(() =>
     getTomorrowLocalIsoDate(),
   );
@@ -83,6 +127,7 @@ export default function CustomTripPage() {
   const [guideLanguage, setGuideLanguage] = useState("English");
   const [budget, setBudget] = useState("$1,000 – $2,000 per person");
   const [fullName, setFullName] = useState("");
+  const [nationality, setNationality] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [notes, setNotes] = useState("");
@@ -110,6 +155,7 @@ export default function CustomTripPage() {
       `Hello Ramess Tours! I would like to plan a Custom Egypt Trip:`,
       ``,
       `*Name:* ${fullName || "Traveler"}`,
+      nationality ? `*Nationality:* ${nationality}` : null,
       email ? `*Email:* ${email}` : null,
       phone ? `*WhatsApp / Phone:* ${phone}` : null,
       `*Destinations:* ${selectedDestinations.length > 0 ? selectedDestinations.join(", ") : "Flexible"}`,
@@ -428,7 +474,7 @@ export default function CustomTripPage() {
                 </h2>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-extrabold uppercase tracking-wider text-slate-600 mb-2">
                     Full Name *
@@ -441,6 +487,24 @@ export default function CustomTripPage() {
                     onChange={(e) => setFullName(e.target.value)}
                     className="w-full bg-[#FAF9F6] border border-[#E2DBD0] focus:border-[#133B4A] rounded-2xl px-4 py-3 text-sm text-slate-900 focus:outline-none"
                   />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-extrabold uppercase tracking-wider text-slate-600 mb-2">
+                    Nationality / Country
+                  </label>
+                  <select
+                    value={nationality}
+                    onChange={(e) => setNationality(e.target.value)}
+                    className="w-full bg-[#FAF9F6] border border-[#E2DBD0] focus:border-[#133B4A] rounded-2xl px-4 py-3 text-sm text-slate-900 focus:outline-none"
+                  >
+                    <option value="">Select your country...</option>
+                    {countries.map((country) => (
+                      <option key={country} value={country}>
+                        {country}
+                      </option>
+                    ))}
+                  </select>
                 </div>
 
                 <div>
@@ -534,6 +598,15 @@ export default function CustomTripPage() {
                     {guideLanguage}
                   </span>
                 </div>
+
+                {nationality && (
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="text-slate-500">Nationality</span>
+                    <span className="font-bold text-[#133B4A]">
+                      {nationality}
+                    </span>
+                  </div>
+                )}
               </div>
 
               <div className="space-y-3">
