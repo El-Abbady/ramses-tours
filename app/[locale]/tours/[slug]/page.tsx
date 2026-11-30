@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import BookingForm from "../../../../components/BookingForm";
+import MobileBookingDrawer from "../../../../components/MobileBookingDrawer";
 import ReviewForm from "../../../../components/ReviewForm";
 import TourGalleryCarousel from "../../../../components/TourGalleryCarousel";
 import RichTourText, {
@@ -228,7 +229,7 @@ export default async function TourDetailsPage({
   }
 
   return (
-    <div className="bg-slate-50 pb-20">
+    <div className="bg-slate-50 pb-36 lg:pb-20">
       {/* Structured Data for Google Rich Snippets */}
       <script
         type="application/ld+json"
@@ -519,8 +520,8 @@ export default async function TourDetailsPage({
             </div>
           </div>
 
-          {/* Right Column: Sticky Booking Form */}
-          <div className="lg:col-span-1">
+          {/* Right Column: Desktop Sticky Booking Form */}
+          <div id="booking-form" className="hidden lg:block lg:col-span-1">
             <BookingForm
               tourId={tour.id}
               tourTitle={tour.title_en}
@@ -529,6 +530,13 @@ export default async function TourDetailsPage({
           </div>
         </div>
       </div>
+
+      {/* Mobile Sticky Bottom Bar + Slide-Up Booking Drawer */}
+      <MobileBookingDrawer
+        tourId={tour.id}
+        tourTitle={tour.title_en}
+        pricePerPerson={tour.price}
+      />
     </div>
   );
 }
