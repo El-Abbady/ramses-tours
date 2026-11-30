@@ -14,13 +14,13 @@ export default function MobileStickyBookingBar({
   const handleJumpToForm = () => {
     const el = document.getElementById(targetId);
     if (!el) return;
-    const yOffset = -84;
+    const yOffset = -152;
     const y = el.getBoundingClientRect().top + window.scrollY + yOffset;
     window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
   };
 
   return (
-    <div className="lg:hidden sticky top-16 z-30 my-4">
+    <div className="lg:hidden sticky top-20 z-30 my-4">
       <div className="bg-slate-950/95 backdrop-blur-md text-white rounded-2xl px-4 py-3 shadow-lg border border-amber-500/30 flex items-center justify-between gap-3">
         <div>
           <span className="text-[10px] uppercase tracking-wider text-amber-400 font-bold block">

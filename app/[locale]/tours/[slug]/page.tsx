@@ -3,7 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import BookingForm from "../../../../components/BookingForm";
-import MobileStickyBookingBar from "../../../../components/MobileBookingDrawer";
+import MobileStickyBookingBar from "../../../../components/MobileStickyBookingBar";
 import ReviewForm from "../../../../components/ReviewForm";
 import TourGalleryCarousel from "../../../../components/TourGalleryCarousel";
 import RichTourText, {
