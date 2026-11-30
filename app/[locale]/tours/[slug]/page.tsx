@@ -166,18 +166,13 @@ export default async function TourDetailsPage({
 
   const tourJsonLd = {
     "@context": "https://schema.org",
-    "@type": "TouristTrip",
+    "@type": "Product",
     name: title,
     description: (summary || "").replace(/\*\*/g, ""),
     image: galleryList,
-    url: `${BASE_URL}/${locale}/tours/${slug}`,
-    touristType: "Private & Custom Travelers",
-    provider: {
-      "@type": "TravelAgency",
+    brand: {
+      "@type": "Brand",
       name: "Ramess Tours",
-      url: BASE_URL,
-      telephone: "+201508842101",
-      email: "ramess101egy@gmail.com",
     },
     offers: {
       "@type": "Offer",
