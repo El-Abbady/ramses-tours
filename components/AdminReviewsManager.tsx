@@ -12,25 +12,42 @@ interface ReviewRecord {
   comment: string;
   approved: boolean;
   created_at: string;
-  tours?: { title_en?: string } | null;
 }
 
 export default function AdminReviewsManager() {
   const [reviews, setReviews] = useState<ReviewRecord[]>([]);
+  const [tourTitles, setTourTitles] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(true);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
 
   const loadReviews = async () => {
     setLoading(true);
+    setErrorMsg(null);
     const supabase = createClient();
-    const { data } = await supabase
-      .from("tour_reviews")
-      .select(
-        "id, tour_id, reviewer_name, rating, comment, approved, created_at, tours(title_en)",
-      )
-      .order("created_at", { ascending: false });
 
-    setReviews((data as ReviewRecord[]) || []);
+    const [{ data: reviewsData, error: reviewsError }, { data: toursData }] =
+      await Promise.all([
+        supabase
+          .from("tour_reviews")
+          .select(
+            "id, tour_id, reviewer_name, rating, comment, approved, created_at",
+          )
+          .order("created_at", { ascending: false }),
+        supabase.from("tours").select("id, title_en"),
+      ]);
+
+    if (reviewsError) {
+      setErrorMsg(reviewsError.message);
+    }
+
+    const titleMap: Record<string, string> = {};
+    for (const t of toursData || []) {
+      titleMap[t.id] = t.title_en;
+    }
+
+    setTourTitles(titleMap);
+    setReviews((reviewsData as ReviewRecord[]) || []);
     setLoading(false);
   };
 
@@ -50,6 +67,8 @@ export default function AdminReviewsManager() {
       setReviews((prev) =>
         prev.map((r) => (r.id === id ? { ...r, approved: nextApproved } : r)),
       );
+    } else {
+      setErrorMsg(error.message);
     }
     setBusyId(null);
   };
@@ -61,6 +80,8 @@ export default function AdminReviewsManager() {
 
     if (!error) {
       setReviews((prev) => prev.filter((r) => r.id !== id));
+    } else {
+      setErrorMsg(error.message);
     }
     setBusyId(null);
   };
@@ -81,6 +102,12 @@ export default function AdminReviewsManager() {
           {reviews.filter((r) => !r.approved).length} Pending
         </span>
       </div>
+
+      {errorMsg && (
+        <p className="mb-4 text-xs font-semibold text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
+          Error loading reviews: {errorMsg}
+        </p>
+      )}
 
       {loading ? (
         <p className="text-sm text-slate-500">Loading reviews...</p>
@@ -116,9 +143,9 @@ export default function AdminReviewsManager() {
                     </span>
                   )}
                 </div>
-                {rev.tours?.title_en && (
+                {tourTitles[rev.tour_id] && (
                   <p className="text-xs font-semibold text-slate-500">
-                    Tour: {rev.tours.title_en}
+                    Tour: {tourTitles[rev.tour_id]}
                   </p>
                 )}
                 <p className="text-sm text-slate-700">{rev.comment}</p>
