@@ -288,18 +288,15 @@ export default async function TourDetailsPage({
       </div>
 
       {/* Main Content + Sticky Booking Form */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-0 lg:pt-10">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
           {/* Left 2 Columns */}
-          <div className="lg:col-span-2 space-y-8">
+          <div className="lg:col-span-2 space-y-2 lg:space-y-8">
+            {/* Mobile Sticky Booking Button: half over banner bottom edge, sticks under navbar on scroll */}
+            <MobileStickyBookingBar targetId="mobile-booking-form" />
+
             {/* Large Carousel Gallery */}
             <TourGalleryCarousel images={galleryList} title={title} />
-
-            {/* Mobile Sticky Booking Bar right under Gallery; sticks under Header on scroll */}
-            <MobileStickyBookingBar
-              pricePerPerson={tour.price}
-              targetId="mobile-booking-form"
-            />
 
             {/* Quick Facts Box */}
             <div className="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
