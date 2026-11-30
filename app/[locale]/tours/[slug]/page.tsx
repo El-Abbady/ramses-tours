@@ -366,15 +366,6 @@ export default async function TourDetailsPage({
               </div>
             </div>
 
-            {/* Mobile Booking Form: Above Itinerary, Pricing, Included/Excluded & Reviews */}
-            <div id="mobile-booking-form" className="lg:hidden">
-              <BookingForm
-                tourId={tour.id}
-                tourTitle={tour.title_en}
-                pricePerPerson={tour.price}
-              />
-            </div>
-
             {/* Overview & Highlights */}
             <div className="bg-white rounded-2xl p-6 md:p-8 border border-slate-200/80 shadow-sm space-y-6">
               <div>
@@ -474,6 +465,15 @@ export default async function TourDetailsPage({
                 </div>
               </div>
             )}
+
+            {/* Mobile Booking Form: Directly Before Guest Reviews */}
+            <div id="mobile-booking-form" className="lg:hidden">
+              <BookingForm
+                tourId={tour.id}
+                tourTitle={tour.title_en}
+                pricePerPerson={tour.price}
+              />
+            </div>
 
             {/* Verified Guest Reviews */}
             <div className="bg-white rounded-2xl p-6 md:p-8 border border-slate-200/80 shadow-sm">
