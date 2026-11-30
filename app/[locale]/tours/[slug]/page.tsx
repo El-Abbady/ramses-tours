@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import BookingForm from "../../../../components/BookingForm";
+import ReviewForm from "../../../../components/ReviewForm";
 import TourGalleryCarousel from "../../../../components/TourGalleryCarousel";
 import RichTourText, {
   formatInlineBold,
@@ -513,6 +514,8 @@ export default async function TourDetailsPage({
                   ))}
                 </div>
               )}
+
+              <ReviewForm tourId={tour.id} tourTitle={title} />
             </div>
           </div>
 
