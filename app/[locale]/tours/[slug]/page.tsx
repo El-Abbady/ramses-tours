@@ -29,7 +29,7 @@ const CATEGORY_LABELS: Record<string, string> = {
   "desert-safari": "Desert Safari",
 };
 
-const BASE_URL = "https://ramesstours.com";
+const BASE_URL = "https://www.ramesstours.com";
 
 export async function generateMetadata({
   params,
@@ -131,6 +131,24 @@ export default async function TourDetailsPage({
     notFound();
   }
 
+  const { data: approvedReviews } = await supabase
+    .from("tour_reviews")
+    .select("id, reviewer_name, rating, comment, created_at")
+    .eq("tour_id", tour.id)
+    .eq("approved", true)
+    .order("created_at", { ascending: false });
+
+  const reviewsList = approvedReviews || [];
+  const realReviewCount = reviewsList.length;
+  const realAverageRating =
+    realReviewCount > 0
+      ? Number(
+          (
+            reviewsList.reduce((sum, r) => sum + r.rating, 0) / realReviewCount
+          ).toFixed(1),
+        )
+      : 0;
+
   const title = tour.title_en;
   const summary = tour.summary_en;
   const description = tour.itinerary || tour.description_en;
@@ -164,7 +182,7 @@ export default async function TourDetailsPage({
         ? tour.cities_covered || tour.city
         : tour.city;
 
-  const tourJsonLd = {
+  const tourJsonLd: Record<string, unknown> = {
     "@context": "https://schema.org",
     "@type": "Product",
     name: title,
@@ -181,14 +199,32 @@ export default async function TourDetailsPage({
       availability: "https://schema.org/InStock",
       url: `${BASE_URL}/${locale}/tours/${slug}`,
     },
-    aggregateRating: {
+  };
+
+  if (realReviewCount > 0) {
+    tourJsonLd.aggregateRating = {
       "@type": "AggregateRating",
-      ratingValue: tour.rating || 4.8,
-      reviewCount: tour.reviews_count || 680,
+      ratingValue: realAverageRating,
+      reviewCount: realReviewCount,
       bestRating: 5,
       worstRating: 1,
-    },
-  };
+    };
+    tourJsonLd.review = reviewsList.slice(0, 5).map((rev) => ({
+      "@type": "Review",
+      author: {
+        "@type": "Person",
+        name: rev.reviewer_name,
+      },
+      datePublished: rev.created_at.split("T")[0],
+      reviewBody: rev.comment,
+      reviewRating: {
+        "@type": "Rating",
+        ratingValue: rev.rating,
+        bestRating: 5,
+        worstRating: 1,
+      },
+    }));
+  }
 
   return (
     <div className="bg-slate-50 pb-20">
@@ -218,10 +254,13 @@ export default async function TourDetailsPage({
                 {tour.ship_name ? ` • ${tour.ship_name}` : ""}
               </span>
             )}
-            <span className="flex items-center gap-1 text-sm text-amber-400 font-semibold">
-              <Star className="w-4 h-4 fill-amber-400" />
-              {tour.rating} ({tour.reviews_count} reviews)
-            </span>
+            {realReviewCount > 0 && (
+              <span className="flex items-center gap-1 text-sm text-amber-400 font-semibold">
+                <Star className="w-4 h-4 fill-amber-400" />
+                {realAverageRating} ({realReviewCount}{" "}
+                {realReviewCount === 1 ? "review" : "reviews"})
+              </span>
+            )}
           </div>
 
           <h1 className="text-3xl md:text-5xl font-extrabold max-w-4xl leading-tight mb-4">
@@ -418,6 +457,63 @@ export default async function TourDetailsPage({
                 </div>
               </div>
             )}
+
+            {/* Verified Guest Reviews */}
+            <div className="bg-white rounded-2xl p-6 md:p-8 border border-slate-200/80 shadow-sm">
+              <div className="flex items-center justify-between gap-4 mb-5">
+                <h2 className="text-xl font-extrabold text-slate-900">
+                  Guest Reviews
+                </h2>
+                {realReviewCount > 0 && (
+                  <span className="inline-flex items-center gap-1.5 text-sm font-bold text-amber-600 bg-amber-50 border border-amber-200/70 px-3 py-1 rounded-full">
+                    <Star className="w-4 h-4 fill-amber-400 text-amber-400" />
+                    {realAverageRating} ({realReviewCount}{" "}
+                    {realReviewCount === 1 ? "review" : "reviews"})
+                  </span>
+                )}
+              </div>
+
+              {reviewsList.length === 0 ? (
+                <p className="text-sm text-slate-500">
+                  No reviews yet. After your trip with Ramess Tours, share your
+                  experience to help fellow travelers!
+                </p>
+              ) : (
+                <div className="space-y-4">
+                  {reviewsList.map((rev) => (
+                    <div
+                      key={rev.id}
+                      className="border-b border-slate-100 pb-4 last:border-none last:pb-0"
+                    >
+                      <div className="flex items-center justify-between gap-2 mb-1.5">
+                        <div>
+                          <span className="font-bold text-sm text-slate-900">
+                            {rev.reviewer_name}
+                          </span>
+                          <span className="text-xs text-slate-400 ml-2">
+                            {new Date(rev.created_at).toLocaleDateString(
+                              "en-US",
+                              {
+                                year: "numeric",
+                                month: "short",
+                                day: "numeric",
+                              },
+                            )}
+                          </span>
+                        </div>
+                        <span className="inline-flex items-center gap-1 text-xs font-bold text-amber-600">
+                          <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
+                          {rev.rating} / 5
+                        </span>
+                      </div>
+                      <p className="text-sm text-slate-600 leading-relaxed">
+                        {rev.comment}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
 
           {/* Right Column: Sticky Booking Form */}
