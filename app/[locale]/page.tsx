@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/routing";
 import { createClient } from "@/lib/supabase/server";
@@ -14,6 +15,71 @@ import {
   CheckCircle2,
 } from "lucide-react";
 
+const BASE_URL = "https://www.ramesstours.com";
+
+const HOME_SEO: Record<string, { title: string; description: string }> = {
+  en: {
+    title: "Ramess Tours | Private Egypt Tours, Nile Cruises & Desert Safaris",
+    description:
+      "Explore Egypt with licensed Egyptologist guides. Private Giza Pyramids tours, Cairo day trips, Luxor & Aswan Nile cruises, and White Desert safaris.",
+  },
+  es: {
+    title:
+      "Ramess Tours | Tours Privados en Egipto, Cruceros por el Nilo y Safaris",
+    description:
+      "Descubre Egipto con guías egiptólogos autorizados. Tours privados a las Pirámides de Guiza, El Cairo, cruceros por el Nilo y safaris en el Desierto Blanco.",
+  },
+  fr: {
+    title:
+      "Ramess Tours | Circuits Privés en Égypte, Croisières sur le Nil et Safaris",
+    description:
+      "Explorez l'Égypte avec des guides égyptologues agréés. Visites privées des Pyramides de Gizeh, Le Caire, croisières Louxor-Assouan et safaris dans le Désert Blanc.",
+  },
+};
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const seo = HOME_SEO[locale] || HOME_SEO.en;
+
+  return {
+    title: seo.title,
+    description: seo.description,
+    alternates: {
+      canonical: `${BASE_URL}/${locale}`,
+      languages: {
+        en: `${BASE_URL}/en`,
+        es: `${BASE_URL}/es`,
+        fr: `${BASE_URL}/fr`,
+      },
+    },
+    openGraph: {
+      title: seo.title,
+      description: seo.description,
+      url: `${BASE_URL}/${locale}`,
+      siteName: "Ramess Tours",
+      type: "website",
+      images: [
+        {
+          url: `${BASE_URL}/hero-safari.jpeg`,
+          width: 1200,
+          height: 630,
+          alt: "Ramess Tours Egypt Private Tours & Desert Safaris",
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: seo.title,
+      description: seo.description,
+      images: [`${BASE_URL}/hero-safari.jpeg`],
+    },
+  };
+}
+
 const QUICK_FILTER_PILLS = [
   { label: "Top Picks", href: "/tours" },
   { label: "Cairo", href: "/tours?category=city-tour&city=Cairo" },
@@ -25,7 +91,12 @@ const QUICK_FILTER_PILLS = [
   { label: "Desert Safari", href: "/tours?category=desert-safari" },
 ];
 
-export default async function HomePage() {
+export default async function HomePage({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale } = await params;
   const hero = await getTranslations("Hero");
   const toursT = await getTranslations("Tours");
 
@@ -36,8 +107,30 @@ export default async function HomePage() {
     .order("created_at", { ascending: false })
     .limit(6);
 
+  const seo = HOME_SEO[locale] || HOME_SEO.en;
+
+  const travelAgencyJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "TravelAgency",
+    name: "Ramess Tours",
+    url: `${BASE_URL}/${locale}`,
+    image: `${BASE_URL}/hero-safari.jpeg`,
+    description: seo.description,
+    telephone: "+201508842101",
+    email: "ramess101egy@gmail.com",
+    areaServed: ["Giza", "Cairo", "Luxor", "Aswan", "Bahariya Oasis", "Egypt"],
+    availableLanguage: ["English", "Spanish", "French", "Arabic"],
+    sameAs: ["https://www.instagram.com/ramess.101"],
+  };
+
   return (
     <div className="bg-[#FAF9F6]">
+      {/* TravelAgency Structured Data for Google */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(travelAgencyJsonLd) }}
+      />
+
       {/* 1. Sunlit Split Hero Section */}
       <section className="relative overflow-hidden border-b border-[#E8E2D5] bg-gradient-to-b from-[#FAF9F6] via-[#F5F2EA] to-[#FAF9F6] py-10 md:py-24">
         <div className="hidden lg:block pointer-events-none absolute right-[8%] top-12 w-[420px] h-[420px] rounded-full bg-[#EFE9DC]/80 blur-2xl" />
