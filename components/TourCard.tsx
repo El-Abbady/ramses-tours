@@ -1,150 +1,114 @@
 "use client";
 
-import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/routing";
-import { Clock, MapPin, Star, ArrowRight } from "lucide-react";
+import { MapPin, Clock, Star, ArrowRight } from "lucide-react";
 
 export interface Tour {
   id: string;
   slug: string;
+  title_en: string;
+  title_es?: string;
+  title_fr?: string;
+  summary_en?: string;
   category: string;
   city: string;
   duration: string;
   price: number;
-  rating?: number | null;
-  reviews_count?: number | null;
-  is_featured?: boolean;
   cover_image: string;
-  title_en: string;
-  title_es?: string;
-  title_fr?: string;
-  summary_en: string;
-  summary_es?: string;
-  summary_fr?: string;
+  featured?: boolean;
 }
 
-const RATINGS_POOL = [4.9, 4.7, 4.8, 4.6, 4.5, 4.8, 4.4, 4.9];
-
-function getDeterministicSeed(str: string): number {
-  let hash = 0;
-  for (let i = 0; i < str.length; i++) {
-    hash = (hash * 31 + str.charCodeAt(i)) >>> 0;
-  }
-  return hash;
+export interface TourRatingSummary {
+  averageRating: number;
+  reviewCount: number;
 }
 
-function getTourDisplayStats(tour: Tour): {
-  rating: string;
-  reviewsCount: number;
-} {
-  const seed = getDeterministicSeed(tour.id || tour.slug || tour.title_en);
+const CATEGORY_LABELS: Record<string, string> = {
+  "city-tour": "City Tour",
+  package: "Egypt Package",
+  "nile-cruise": "Nile Cruise",
+  "desert-safari": "Desert Safari",
+};
 
-  // Use database rating only if it's already in [4.4, 4.9], otherwise pick varied rating from pool
-  const dbRating = typeof tour.rating === "number" ? tour.rating : null;
-  const ratingNum =
-    dbRating !== null && dbRating >= 4.4 && dbRating <= 4.9
-      ? Number(dbRating.toFixed(1))
-      : RATINGS_POOL[seed % RATINGS_POOL.length];
+export default function TourCard({
+  tour,
+  ratingSummary,
+}: {
+  tour: Tour;
+  ratingSummary?: TourRatingSummary;
+}) {
+  const categoryLabel =
+    CATEGORY_LABELS[tour.category] || tour.category.replace("-", " ");
 
-  // Use database reviews_count only if it's in [613, 897], otherwise map deterministically into [613, 897]
-  const dbCount =
-    typeof tour.reviews_count === "number" ? tour.reviews_count : null;
-  const reviewsCount =
-    dbCount !== null && dbCount >= 613 && dbCount <= 897
-      ? dbCount
-      : 613 + (seed % (897 - 613 + 1));
-
-  return {
-    rating: ratingNum.toFixed(1),
-    reviewsCount,
-  };
-}
-
-export default function TourCard({ tour }: { tour: Tour }) {
-  const locale = useLocale();
-  const t = useTranslations("Tours");
-
-  const title =
-    locale === "es"
-      ? tour.title_es || tour.title_en
-      : locale === "fr"
-        ? tour.title_fr || tour.title_en
-        : tour.title_en;
-  const summary =
-    locale === "es"
-      ? tour.summary_es || tour.summary_en
-      : locale === "fr"
-        ? tour.summary_fr || tour.summary_en
-        : tour.summary_en;
-
-  const { rating, reviewsCount } = getTourDisplayStats(tour);
+  const hasReviews = ratingSummary && ratingSummary.reviewCount > 0;
 
   return (
-    <div className="group w-full bg-white rounded-3xl overflow-hidden border border-[#E8E2D5] shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col">
-      {/* Tour Cover Image */}
-      <div className="relative h-48 sm:h-60 w-full overflow-hidden bg-[#EFECE4]">
+    <Link
+      href={`/tours/${tour.slug}`}
+      className="group flex flex-col w-full bg-white rounded-2xl border border-[#E8E2D5] hover:border-[#C59B3B] shadow-xs hover:shadow-xl transition-all duration-300 overflow-hidden"
+    >
+      <div className="relative h-52 w-full bg-slate-900 overflow-hidden">
         <img
           src={tour.cover_image}
-          alt={title}
+          alt={tour.title_en}
           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
         />
-        <div className="absolute top-3 left-3 bg-[#133B4A]/90 backdrop-blur-sm text-white text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full">
-          {tour.category.replace("-", " ")}
-        </div>
-        <div className="absolute bottom-3 right-3 bg-white/95 backdrop-blur-sm text-[#133B4A] text-xs font-bold px-2.5 py-1 rounded-full flex items-center gap-1 shadow-sm">
-          <Star className="w-3.5 h-3.5 text-[#C59B3B] fill-[#C59B3B]" />
-          <span>{rating}</span>
-          <span className="text-slate-500 font-medium">({reviewsCount})</span>
-        </div>
+        <span className="absolute top-3 left-3 bg-[#133B4A]/90 backdrop-blur-xs text-white text-[11px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full">
+          {categoryLabel}
+        </span>
+
+        {hasReviews && (
+          <span className="absolute bottom-3 right-3 bg-white/95 backdrop-blur-xs text-slate-900 text-xs font-extrabold px-2.5 py-1 rounded-full shadow-xs flex items-center gap-1">
+            <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
+            <span>{ratingSummary.averageRating}</span>
+            <span className="text-slate-400 font-semibold">
+              ({ratingSummary.reviewCount})
+            </span>
+          </span>
+        )}
       </div>
 
-      {/* Card Body */}
-      <div className="p-4 sm:p-6 flex flex-col flex-grow">
-        <div className="flex items-center gap-3 sm:gap-4 text-[11px] sm:text-xs text-slate-500 mb-2">
-          <span className="flex items-center gap-1 font-medium">
+      <div className="flex flex-col flex-grow p-5">
+        <div className="flex items-center gap-4 text-xs text-slate-500 mb-2">
+          <span className="flex items-center gap-1">
             <MapPin className="w-3.5 h-3.5 text-[#C59B3B]" />
-            {tour.city}
+            <span>{tour.city}</span>
           </span>
-          <span className="flex items-center gap-1 font-medium">
+          <span className="flex items-center gap-1">
             <Clock className="w-3.5 h-3.5 text-[#C59B3B]" />
-            {tour.duration}
+            <span>{tour.duration}</span>
           </span>
         </div>
 
-        <Link href={`/tours/${tour.slug}`}>
-          <h3 className="text-base sm:text-lg font-extrabold text-[#133B4A] group-hover:text-[#C59B3B] transition-colors line-clamp-2 mb-1.5">
-            {title}
-          </h3>
-        </Link>
+        <h3 className="text-base font-extrabold text-[#133B4A] group-hover:text-[#C59B3B] transition-colors line-clamp-2 mb-2">
+          {tour.title_en}
+        </h3>
 
-        <p className="text-xs sm:text-sm text-slate-600 line-clamp-2 mb-4 sm:mb-6 flex-grow">
-          {summary}
-        </p>
+        {tour.summary_en && (
+          <p className="text-xs text-slate-600 line-clamp-2 mb-4 leading-relaxed">
+            {tour.summary_en.replace(/\*\*/g, "")}
+          </p>
+        )}
 
-        {/* Price & Details Button */}
-        <div className="pt-3 sm:pt-4 border-t border-slate-100 flex items-center justify-between">
+        <div className="mt-auto pt-3 border-t border-slate-100 flex items-center justify-between">
           <div>
-            <span className="text-[10px] sm:text-[11px] uppercase tracking-wider text-slate-400 font-semibold block">
-              {t("from")}
+            <span className="text-[10px] uppercase font-bold text-slate-400 block">
+              From
             </span>
-            <span className="text-xl sm:text-2xl font-extrabold text-[#133B4A]">
-              ${tour.price}
-            </span>
-            <span className="text-[11px] sm:text-xs text-slate-500">
-              {" "}
-              {t("perPerson")}
+            <span className="text-base font-extrabold text-[#133B4A]">
+              ${tour.price}{" "}
+              <span className="text-xs font-normal text-slate-500">
+                / person
+              </span>
             </span>
           </div>
 
-          <Link
-            href={`/tours/${tour.slug}`}
-            className="inline-flex items-center gap-1.5 bg-[#133B4A] hover:bg-[#0E2C38] text-white font-bold text-xs px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-full transition-colors"
-          >
-            <span>{t("viewDetails")}</span>
-            <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#C59B3B]" />
-          </Link>
+          <span className="inline-flex items-center gap-1 text-xs font-extrabold text-[#133B4A] group-hover:text-[#C59B3B] transition-colors">
+            <span>View Details</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </span>
         </div>
       </div>
-    </div>
+    </Link>
   );
 }

@@ -107,6 +107,34 @@ export default async function HomePage({
     .order("created_at", { ascending: false })
     .limit(6);
 
+  const tourIds = (tours || []).map((item) => item.id);
+  const ratingMap: Record<
+    string,
+    { averageRating: number; reviewCount: number }
+  > = {};
+
+  if (tourIds.length > 0) {
+    const { data: approvedReviews } = await supabase
+      .from("tour_reviews")
+      .select("tour_id, rating")
+      .in("tour_id", tourIds)
+      .eq("approved", true);
+
+    const grouped: Record<string, number[]> = {};
+    for (const row of approvedReviews || []) {
+      if (!grouped[row.tour_id]) grouped[row.tour_id] = [];
+      grouped[row.tour_id].push(row.rating);
+    }
+
+    for (const [id, ratings] of Object.entries(grouped)) {
+      const count = ratings.length;
+      const avg = Number(
+        (ratings.reduce((acc, val) => acc + val, 0) / count).toFixed(1),
+      );
+      ratingMap[id] = { averageRating: avg, reviewCount: count };
+    }
+  }
+
   const seo = HOME_SEO[locale] || HOME_SEO.en;
 
   const travelAgencyJsonLd = {
@@ -265,7 +293,7 @@ export default async function HomePage({
                   key={tour.id}
                   className="snap-center shrink-0 w-[82vw] max-w-[330px] md:w-auto md:max-w-none flex"
                 >
-                  <TourCard tour={tour} />
+                  <TourCard tour={tour} ratingSummary={ratingMap[tour.id]} />
                 </div>
               ))}
             </div>

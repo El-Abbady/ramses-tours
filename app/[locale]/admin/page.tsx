@@ -1,6 +1,7 @@
 import { redirect } from "@/i18n/routing";
 import { createClient } from "@/lib/supabase/server";
 import AdminDashboardClient from "../../../components/AdminDashboardClient";
+import AdminReviewsManager from "../../../components/AdminReviewsManager";
 
 export default async function AdminPage({
   params,
@@ -29,10 +30,15 @@ export default async function AdminPage({
     .order("created_at", { ascending: false });
 
   return (
-    <AdminDashboardClient
-      initialTours={tours || []}
-      initialBookings={bookings || []}
-      userEmail={user?.email || ""}
-    />
+    <div className="space-y-8 pb-16">
+      <AdminDashboardClient
+        initialTours={tours || []}
+        initialBookings={bookings || []}
+        userEmail={user?.email || ""}
+      />
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <AdminReviewsManager />
+      </div>
+    </div>
   );
 }

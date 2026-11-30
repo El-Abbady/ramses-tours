@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { createClient } from "@/lib/supabase/client";
 import {
@@ -16,6 +16,48 @@ interface BookingFormProps {
   tourId: string;
   tourTitle: string;
   pricePerPerson: number;
+}
+
+const FALLBACK_COUNTRIES = [
+  "United States",
+  "United Kingdom",
+  "Canada",
+  "Australia",
+  "France",
+  "Spain",
+  "Germany",
+  "Italy",
+  "Netherlands",
+  "Belgium",
+  "Switzerland",
+  "Brazil",
+  "Mexico",
+  "Argentina",
+  "Japan",
+  "India",
+  "United Arab Emirates",
+  "Saudi Arabia",
+  "Kuwait",
+  "Egypt",
+];
+
+function getAllCountryNames(): string[] {
+  try {
+    const regionNames = new Intl.DisplayNames(["en"], { type: "region" });
+    const names: string[] = [];
+    for (let i = 65; i <= 90; i++) {
+      for (let j = 65; j <= 90; j++) {
+        const code = String.fromCharCode(i, j);
+        const name = regionNames.of(code);
+        if (name && name !== code && !name.toLowerCase().includes("unknown")) {
+          names.push(name);
+        }
+      }
+    }
+    return Array.from(new Set(names)).sort((a, b) => a.localeCompare(b));
+  } catch {
+    return FALLBACK_COUNTRIES.sort((a, b) => a.localeCompare(b));
+  }
 }
 
 function getTomorrowLocalIsoDate(): string {
@@ -36,6 +78,7 @@ export default function BookingForm({
   const t = useTranslations("Booking");
   const locale = useLocale();
   const supabase = createClient();
+  const countries = useMemo(() => getAllCountryNames(), []);
 
   const [minTravelDate, setMinTravelDate] = useState<string>(() =>
     getTomorrowLocalIsoDate(),
@@ -232,13 +275,18 @@ export default function BookingForm({
             <label className="block text-xs font-bold text-slate-700 mb-1">
               {t("nationality")}
             </label>
-            <input
-              type="text"
+            <select
               value={nationality}
               onChange={(e) => setNationality(e.target.value)}
-              placeholder="USA / Spain / France"
-              className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:border-amber-500"
-            />
+              className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl bg-white focus:outline-none focus:border-amber-500"
+            >
+              <option value="">Select country...</option>
+              {countries.map((country) => (
+                <option key={country} value={country}>
+                  {country}
+                </option>
+              ))}
+            </select>
           </div>
         </div>
 
