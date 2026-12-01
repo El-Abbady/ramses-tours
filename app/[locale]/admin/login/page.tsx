@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { useRouter } from "@/i18n/routing";
-import { Lock, Mail, Compass, Loader2, ShieldCheck } from "lucide-react";
+import { Lock, Mail, Loader2, ShieldCheck } from "lucide-react";
 
 const ALLOWED_ADMINS = (process.env.NEXT_PUBLIC_ADMIN_EMAILS || "")
   .split(",")
@@ -28,7 +28,7 @@ export default function AdminLoginPage() {
     setError("");
 
     const { data, error: authError } = await supabase.auth.signInWithPassword({
-      email,
+      email: email.trim(),
       password,
     });
 
@@ -104,16 +104,20 @@ export default function AdminLoginPage() {
   };
 
   return (
-    <div className="min-h-[80vh] flex items-center justify-center px-4 bg-slate-100">
-      <div className="max-w-md w-full bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden">
-        <div className="bg-slate-950 p-8 text-center text-white">
-          <div className="w-12 h-12 rounded-xl bg-amber-500 text-slate-950 flex items-center justify-center mx-auto mb-3">
-            <Compass className="w-7 h-7 stroke-[2.5]" />
+    <div className="min-h-[80vh] flex items-center justify-center px-4 py-10 bg-[#FAF9F6]">
+      <div className="max-w-md w-full bg-white rounded-3xl shadow-xl border border-[#E8E2D5] overflow-hidden">
+        <div className="bg-[#133B4A] p-8 text-center text-white border-b border-[#C59B3B]/30">
+          <div className="w-16 h-16 rounded-2xl bg-[#FAF9F6] border border-[#C59B3B]/50 flex items-center justify-center mx-auto mb-3.5 shadow-sm p-2">
+            <img
+              src="/icon.png"
+              alt="Ramess Tours Logo"
+              className="w-full h-full object-contain"
+            />
           </div>
           <h1 className="text-xl font-extrabold tracking-wide">
-            RAMSES <span className="text-amber-400">ADMIN</span>
+            RAMESS <span className="text-[#C59B3B]">ADMIN</span>
           </h1>
-          <p className="text-xs text-slate-400 mt-1">
+          <p className="text-xs text-slate-200/80 mt-1">
             {challengeId
               ? "Enter the 6-digit code from your authenticator app"
               : "Sign in to manage tours & customer bookings"}
@@ -129,11 +133,11 @@ export default function AdminLoginPage() {
             )}
 
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1.5">
+              <label className="block text-xs font-bold text-[#133B4A] mb-1.5">
                 Authenticator Code
               </label>
               <div className="relative">
-                <ShieldCheck className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
+                <ShieldCheck className="w-4 h-4 text-[#C59B3B] absolute left-3.5 top-3" />
                 <input
                   type="text"
                   inputMode="numeric"
@@ -142,7 +146,7 @@ export default function AdminLoginPage() {
                   value={mfaCode}
                   onChange={(e) => setMfaCode(e.target.value)}
                   placeholder="123456"
-                  className="w-full pl-10 pr-4 py-2.5 text-sm tracking-widest border border-slate-300 rounded-xl focus:outline-none focus:border-amber-500"
+                  className="w-full pl-10 pr-4 py-2.5 text-sm tracking-widest border border-[#E2DBD0] rounded-xl focus:outline-none focus:border-[#133B4A]"
                 />
               </div>
             </div>
@@ -150,7 +154,7 @@ export default function AdminLoginPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full bg-slate-950 hover:bg-amber-500 text-white hover:text-slate-950 font-bold text-sm py-3 rounded-xl transition-colors flex items-center justify-center gap-2 cursor-pointer"
+              className="w-full bg-[#133B4A] hover:bg-[#C59B3B] text-white hover:text-[#133B4A] font-extrabold text-sm py-3 rounded-xl transition-colors flex items-center justify-center gap-2 cursor-pointer"
             >
               {loading && <Loader2 className="w-4 h-4 animate-spin" />}
               <span>{loading ? "Verifying..." : "Verify & Continue"}</span>
@@ -165,35 +169,35 @@ export default function AdminLoginPage() {
             )}
 
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1.5">
+              <label className="block text-xs font-bold text-[#133B4A] mb-1.5">
                 Admin Email
               </label>
               <div className="relative">
-                <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
+                <Mail className="w-4 h-4 text-[#C59B3B] absolute left-3.5 top-3" />
                 <input
                   type="email"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="admin@ramesstours.com"
-                  className="w-full pl-10 pr-4 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:border-amber-500"
+                  placeholder="abanoub.abbady@gmail.com"
+                  className="w-full pl-10 pr-4 py-2.5 text-sm border border-[#E2DBD0] rounded-xl focus:outline-none focus:border-[#133B4A]"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1.5">
+              <label className="block text-xs font-bold text-[#133B4A] mb-1.5">
                 Password
               </label>
               <div className="relative">
-                <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
+                <Lock className="w-4 h-4 text-[#C59B3B] absolute left-3.5 top-3" />
                 <input
                   type="password"
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full pl-10 pr-4 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:border-amber-500"
+                  className="w-full pl-10 pr-4 py-2.5 text-sm border border-[#E2DBD0] rounded-xl focus:outline-none focus:border-[#133B4A]"
                 />
               </div>
             </div>
@@ -201,7 +205,7 @@ export default function AdminLoginPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full bg-slate-950 hover:bg-amber-500 text-white hover:text-slate-950 font-bold text-sm py-3 rounded-xl transition-colors flex items-center justify-center gap-2 cursor-pointer"
+              className="w-full bg-[#133B4A] hover:bg-[#C59B3B] text-white hover:text-[#133B4A] font-extrabold text-sm py-3 rounded-xl transition-colors flex items-center justify-center gap-2 cursor-pointer"
             >
               {loading && <Loader2 className="w-4 h-4 animate-spin" />}
               <span>{loading ? "Signing in..." : "Access Dashboard"}</span>
