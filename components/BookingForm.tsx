@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { createClient } from "@/lib/supabase/client";
+import { getAllCountryNames } from "@/lib/countries";
 import {
   CheckCircle2,
   Send,
@@ -16,48 +17,6 @@ interface BookingFormProps {
   tourId: string;
   tourTitle: string;
   pricePerPerson: number;
-}
-
-const FALLBACK_COUNTRIES = [
-  "United States",
-  "United Kingdom",
-  "Canada",
-  "Australia",
-  "France",
-  "Spain",
-  "Germany",
-  "Italy",
-  "Netherlands",
-  "Belgium",
-  "Switzerland",
-  "Brazil",
-  "Mexico",
-  "Argentina",
-  "Japan",
-  "India",
-  "United Arab Emirates",
-  "Saudi Arabia",
-  "Kuwait",
-  "Egypt",
-];
-
-function getAllCountryNames(): string[] {
-  try {
-    const regionNames = new Intl.DisplayNames(["en"], { type: "region" });
-    const names: string[] = [];
-    for (let i = 65; i <= 90; i++) {
-      for (let j = 65; j <= 90; j++) {
-        const code = String.fromCharCode(i, j);
-        const name = regionNames.of(code);
-        if (name && name !== code && !name.toLowerCase().includes("unknown")) {
-          names.push(name);
-        }
-      }
-    }
-    return Array.from(new Set(names)).sort((a, b) => a.localeCompare(b));
-  } catch {
-    return FALLBACK_COUNTRIES.sort((a, b) => a.localeCompare(b));
-  }
 }
 
 function getTomorrowLocalIsoDate(): string {

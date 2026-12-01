@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import BookingForm from "../../../../components/BookingForm";
 import MobileStickyBookingBar from "../../../../components/MobileStickyBookingBar";
-import ReviewForm from "../../../../components/ReviewForm";
+import TourReviewsSection from "../../../../components/TourReviewsSection";
 import TourGalleryCarousel from "../../../../components/TourGalleryCarousel";
 import RichTourText, {
   formatInlineBold,
@@ -32,6 +32,10 @@ const CATEGORY_LABELS: Record<string, string> = {
 };
 
 const BASE_URL = "https://www.ramesstours.com";
+
+function cleanBulletPrefix(text: string): string {
+  return text.replace(/^[•\-–—]\s*/, "").trim();
+}
 
 export async function generateMetadata({
   params,
@@ -135,7 +139,7 @@ export default async function TourDetailsPage({
 
   const { data: approvedReviews } = await supabase
     .from("tour_reviews")
-    .select("id, reviewer_name, rating, comment, created_at")
+    .select("id, reviewer_name, nationality, rating, comment, created_at")
     .eq("tour_id", tour.id)
     .eq("approved", true)
     .order("created_at", { ascending: false });
@@ -385,7 +389,7 @@ export default async function TourDetailsPage({
                     {highlightsList.map((item, idx) => (
                       <li key={idx} className="flex items-start gap-2">
                         <span className="w-1.5 h-1.5 rounded-full bg-amber-500 mt-2 shrink-0" />
-                        <span>{formatInlineBold(item)}</span>
+                        <span>{formatInlineBold(cleanBulletPrefix(item))}</span>
                       </li>
                     ))}
                   </ul>
@@ -438,7 +442,7 @@ export default async function TourDetailsPage({
                     {includedList.map((item, idx) => (
                       <li key={idx} className="flex items-start gap-2.5">
                         <Check className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
-                        <span>{formatInlineBold(item)}</span>
+                        <span>{formatInlineBold(cleanBulletPrefix(item))}</span>
                       </li>
                     ))}
                   </ul>
@@ -455,7 +459,7 @@ export default async function TourDetailsPage({
                     {excludedList.map((item, idx) => (
                       <li key={idx} className="flex items-start gap-2.5">
                         <X className="w-4 h-4 text-red-500 shrink-0 mt-0.5" />
-                        <span>{formatInlineBold(item)}</span>
+                        <span>{formatInlineBold(cleanBulletPrefix(item))}</span>
                       </li>
                     ))}
                   </ul>
@@ -472,64 +476,13 @@ export default async function TourDetailsPage({
               />
             </div>
 
-            {/* Verified Guest Reviews */}
-            <div className="bg-white rounded-2xl p-6 md:p-8 border border-slate-200/80 shadow-sm">
-              <div className="flex items-center justify-between gap-4 mb-5">
-                <h2 className="text-xl font-extrabold text-slate-900">
-                  Guest Reviews
-                </h2>
-                {realReviewCount > 0 && (
-                  <span className="inline-flex items-center gap-1.5 text-sm font-bold text-amber-600 bg-amber-50 border border-amber-200/70 px-3 py-1 rounded-full">
-                    <Star className="w-4 h-4 fill-amber-400 text-amber-400" />
-                    {realAverageRating} ({realReviewCount}{" "}
-                    {realReviewCount === 1 ? "review" : "reviews"})
-                  </span>
-                )}
-              </div>
-
-              {reviewsList.length === 0 ? (
-                <p className="text-sm text-slate-500">
-                  No reviews yet. After your trip with Ramess Tours, share your
-                  experience to help fellow travelers!
-                </p>
-              ) : (
-                <div className="space-y-4">
-                  {reviewsList.map((rev) => (
-                    <div
-                      key={rev.id}
-                      className="border-b border-slate-100 pb-4 last:border-none last:pb-0"
-                    >
-                      <div className="flex items-center justify-between gap-2 mb-1.5">
-                        <div>
-                          <span className="font-bold text-sm text-slate-900">
-                            {rev.reviewer_name}
-                          </span>
-                          <span className="text-xs text-slate-400 ml-2">
-                            {new Date(rev.created_at).toLocaleDateString(
-                              "en-US",
-                              {
-                                year: "numeric",
-                                month: "short",
-                                day: "numeric",
-                              },
-                            )}
-                          </span>
-                        </div>
-                        <span className="inline-flex items-center gap-1 text-xs font-bold text-amber-600">
-                          <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
-                          {rev.rating} / 5
-                        </span>
-                      </div>
-                      <p className="text-sm text-slate-600 leading-relaxed">
-                        {rev.comment}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-              )}
-
-              <ReviewForm tourId={tour.id} tourTitle={title} />
-            </div>
+            {/* Upgraded Verified Guest Reviews */}
+            <TourReviewsSection
+              tourId={tour.id}
+              tourTitle={title}
+              reviews={reviewsList}
+              averageRating={realAverageRating}
+            />
           </div>
 
           {/* Right Column: Desktop Sticky Booking Form */}
