@@ -80,21 +80,6 @@ export default async function AllToursPage({
     ratingStatsByTour[rev.tour_id].count += 1;
   }
 
-  const toursWithRatings: Tour[] = ((tours as Tour[]) || []).map((tour) => {
-    const stats = ratingStatsByTour[tour.id];
-    const reviewCount = stats?.count || 0;
-    const averageRating =
-      reviewCount > 0 ? Number((stats.sum / reviewCount).toFixed(1)) : 0;
-
-    return {
-      ...tour,
-      rating: averageRating,
-      averageRating,
-      review_count: reviewCount,
-      reviewCount,
-    };
-  });
-
   const categories = [
     { id: "", label: "All Experiences" },
     { id: "city-tour", label: "City Tours" },
@@ -193,11 +178,26 @@ export default async function AllToursPage({
       )}
 
       {/* Tours Grid */}
-      {toursWithRatings.length > 0 ? (
+      {tours && tours.length > 0 ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {toursWithRatings.map((tour) => (
-            <TourCard key={tour.id} tour={tour} />
-          ))}
+          {(tours as Tour[]).map((tour) => {
+            const stats = ratingStatsByTour[tour.id];
+            const reviewCount = stats?.count || 0;
+            const averageRating =
+              reviewCount > 0
+                ? Number((stats.sum / reviewCount).toFixed(1))
+                : 0;
+
+            return (
+              <TourCard
+                key={tour.id}
+                tour={tour}
+                ratingSummary={
+                  reviewCount > 0 ? { averageRating, reviewCount } : undefined
+                }
+              />
+            );
+          })}
         </div>
       ) : (
         <div className="bg-white border border-slate-200 rounded-2xl p-16 text-center">
