@@ -155,7 +155,7 @@ export default function TourReviewsSection({
         </div>
       )}
 
-      {formOpen && <ReviewForm tourId="{tourId}" tourTitle="{tourTitle}" />}
+      {formOpen && <ReviewForm tourId={tourId} tourTitle={tourTitle} />}
     </div>
   );
 }
