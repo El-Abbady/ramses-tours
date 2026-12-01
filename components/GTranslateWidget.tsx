@@ -18,18 +18,47 @@ const LANGUAGES: LanguageOption[] = [
   { code: "ru", label: "Русский (Russian)", shortLabel: "RU" },
 ];
 
-function applyGoogleTranslateLanguage(langCode: string) {
+declare global {
+  interface Window {
+    google?: {
+      translate?: {
+        TranslateElement?: new (
+          options: {
+            pageLanguage: string;
+            includedLanguages: string;
+            autoDisplay: boolean;
+          },
+          elementId: string,
+        ) => void;
+      };
+    };
+    googleTranslateElementInit?: () => void;
+  }
+}
+
+function setGoogTransCookie(langCode: string) {
   const value = `/en/${langCode}`;
-  document.cookie = `googtrans=${value}; path=/`;
-  document.cookie = `googtrans=${value}; path=/; domain=${window.location.hostname}`;
+  const hostname = window.location.hostname;
+  const isLocal = hostname === "localhost" || hostname === "127.0.0.1";
+
+  document.cookie = `googtrans=${value}; path=/; max-age=31536000`;
+  if (!isLocal) {
+    document.cookie = `googtrans=${value}; path=/; max-age=31536000; domain=${hostname}`;
+    document.cookie = `googtrans=${value}; path=/; max-age=31536000; domain=.${hostname.replace(/^www\./, "")}`;
+  }
+}
+
+function applyGoogleTranslateLanguage(langCode: string) {
+  setGoogTransCookie(langCode);
 
   const selectEl = document.querySelector<HTMLSelectElement>(".goog-te-combo");
   if (selectEl) {
     selectEl.value = langCode === "en" ? "" : langCode;
     selectEl.dispatchEvent(new Event("change"));
-  } else if (langCode !== "en") {
-    window.location.reload();
+    return;
   }
+
+  window.location.reload();
 }
 
 export default function GTranslateWidget() {
@@ -44,6 +73,30 @@ export default function GTranslateWidget() {
     if (match?.[1]) {
       const found = LANGUAGES.find((l) => l.code === match[1]);
       if (found) setSelectedLang(found);
+    }
+
+    window.googleTranslateElementInit = () => {
+      if (window.google?.translate?.TranslateElement) {
+        new window.google.translate.TranslateElement(
+          {
+            pageLanguage: "en",
+            includedLanguages: "en,es,fr,de,zh-CN,ru",
+            autoDisplay: false,
+          },
+          "google_translate_element",
+        );
+      }
+    };
+
+    if (!document.getElementById("google-translate-script")) {
+      const script = document.createElement("script");
+      script.id = "google-translate-script";
+      script.src =
+        "https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit";
+      script.async = true;
+      document.body.appendChild(script);
+    } else if (window.google?.translate?.TranslateElement) {
+      window.googleTranslateElementInit();
     }
   }, []);
 
@@ -72,6 +125,9 @@ export default function GTranslateWidget() {
       ref={dropdownRef}
       className="fixed bottom-4 left-4 sm:bottom-6 sm:left-6 z-40"
     >
+      {/* Hidden Google Translate Mount Point */}
+      <div id="google_translate_element" className="hidden" />
+
       {open && (
         <div className="mb-2 w-48 rounded-2xl bg-white border border-slate-200 shadow-xl p-1.5 space-y-0.5">
           {LANGUAGES.map((lang) => {
@@ -88,11 +144,7 @@ export default function GTranslateWidget() {
                 }`}
               >
                 <span>{lang.label}</span>
-                <span
-                  className={`text-[11px] font-extrabold ${
-                    isSelected ? "text-[#C59B3B]" : "text-[#C59B3B]"
-                  }`}
-                >
+                <span className="text-[11px] font-extrabold text-[#C59B3B]">
                   {lang.shortLabel}
                 </span>
               </button>
