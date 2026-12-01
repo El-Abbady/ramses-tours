@@ -2,20 +2,25 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Hide scrollbar for clean mobile snap carousels */
+/* Hide scrollbars for clean mobile snap carousels */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
+
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
 
+/* Hide Google Translate top toolbar & keep body aligned */
 .goog-te-banner-frame.skiptranslate,
-iframe.goog-te-banner-frame {
+iframe.goog-te-banner-frame,
+.VIpgJd-ZVi9od-ORHb-OEVmcd,
+body > .skiptranslate {
   display: none !important;
 }
 
 body {
   top: 0px !important;
+  position: static !important;
 }
