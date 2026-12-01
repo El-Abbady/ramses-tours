@@ -7,6 +7,6 @@ export default function robots(): MetadataRoute.Robots {
       allow: "/",
       disallow: ["/admin", "/api"],
     },
-    sitemap: "https://ramesstours.com/sitemap.xml",
+    sitemap: "https://www.ramesstours.com/sitemap.xml",
   };
 }
