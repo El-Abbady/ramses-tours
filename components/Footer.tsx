@@ -14,11 +14,13 @@ export default function Footer() {
           {/* Brand Info & Social Media */}
           <div className="space-y-4">
             <div className="flex items-center gap-3">
-              <img
-                src="/icon.png"
-                alt="Ramess Tours Emblem"
-                className="h-10 w-10 object-contain"
-              />
+              <div className="w-11 h-11 rounded-xl bg-[#FAF9F6] border border-[#C59B3B]/50 flex items-center justify-center p-1.5 shadow-xs shrink-0">
+                <img
+                  src="/icon.png"
+                  alt="Ramess Tours Emblem"
+                  className="w-full h-full object-contain"
+                />
+              </div>
               <span className="text-xl font-extrabold tracking-wider text-white">
                 RAMESS <span className="text-[#C59B3B]">TOURS</span>
               </span>

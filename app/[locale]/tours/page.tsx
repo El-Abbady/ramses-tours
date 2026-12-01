@@ -62,7 +62,38 @@ export default async function AllToursPage({
     );
   }
 
-  const { data: tours } = await query;
+  const [{ data: tours }, { data: approvedReviews }] = await Promise.all([
+    query,
+    supabase
+      .from("tour_reviews")
+      .select("tour_id, rating")
+      .eq("approved", true),
+  ]);
+
+  const ratingStatsByTour: Record<string, { sum: number; count: number }> = {};
+  for (const rev of approvedReviews || []) {
+    if (!rev.tour_id) continue;
+    if (!ratingStatsByTour[rev.tour_id]) {
+      ratingStatsByTour[rev.tour_id] = { sum: 0, count: 0 };
+    }
+    ratingStatsByTour[rev.tour_id].sum += Number(rev.rating || 0);
+    ratingStatsByTour[rev.tour_id].count += 1;
+  }
+
+  const toursWithRatings: Tour[] = ((tours as Tour[]) || []).map((tour) => {
+    const stats = ratingStatsByTour[tour.id];
+    const reviewCount = stats?.count || 0;
+    const averageRating =
+      reviewCount > 0 ? Number((stats.sum / reviewCount).toFixed(1)) : 0;
+
+    return {
+      ...tour,
+      rating: averageRating,
+      averageRating,
+      review_count: reviewCount,
+      reviewCount,
+    };
+  });
 
   const categories = [
     { id: "", label: "All Experiences" },
@@ -162,9 +193,9 @@ export default async function AllToursPage({
       )}
 
       {/* Tours Grid */}
-      {tours && tours.length > 0 ? (
+      {toursWithRatings.length > 0 ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {(tours as Tour[]).map((tour) => (
+          {toursWithRatings.map((tour) => (
             <TourCard key={tour.id} tour={tour} />
           ))}
         </div>

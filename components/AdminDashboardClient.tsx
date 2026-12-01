@@ -759,7 +759,7 @@ export default function AdminDashboardClient({
       <div>
         {/* Brand Emblem */}
         <div className="flex items-center gap-3 px-2 py-3 mb-5">
-          <div className="w-10 h-10 rounded-2xl bg-[#133B4A] border border-[#C59B3B]/50 flex items-center justify-center p-1.5 shadow-xs shrink-0">
+          <div className="w-10 h-10 rounded-2xl bg-[#FAF9F6] border border-[#C59B3B]/50 flex items-center justify-center p-1.5 shadow-xs shrink-0">
             <img
               src="/icon.png"
               alt="Ramess Tours"
