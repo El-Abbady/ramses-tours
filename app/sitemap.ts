@@ -10,7 +10,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     .from("tours")
     .select("slug, created_at");
 
-  const staticRoutes = ["", "/tours", "/custom-trip"];
+  const staticRoutes = [
+    "",
+    "/tours",
+    "/tours?category=city-tour",
+    "/tours?category=package",
+    "/tours?category=nile-cruise",
+    "/tours?category=desert-safari",
+    "/custom-trip",
+  ];
+
   const entries: MetadataRoute.Sitemap = [];
 
   for (const locale of locales) {
@@ -24,8 +33,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }
 
     for (const tour of tours || []) {
+      if (!tour.slug) continue;
       entries.push({
-        url: `${baseUrl}/${locale}/tours/${tour.slug}`,
+        url: `${baseUrl}/${locale}/tours/${encodeURIComponent(tour.slug)}`,
         lastModified: tour.created_at ? new Date(tour.created_at) : new Date(),
         changeFrequency: "weekly",
         priority: 0.9,

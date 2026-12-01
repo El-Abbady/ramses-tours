@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages } from "next-intl/server";
 import { notFound } from "next/navigation";
@@ -9,10 +10,16 @@ import WhatsAppFloatingButton from "../../components/WhatsAppFloatingButton";
 import GTranslateWidget from "../../components/GTranslateWidget";
 import "../globals.css";
 
-export const metadata = {
+export const metadata: Metadata = {
+  metadataBase: new URL("https://www.ramesstours.com"),
   title: "Ramess Tours | Authentic Egypt Tours",
   description:
     "Tailor-made tours, luxury Nile cruises, and expert Egyptologist guides.",
+  icons: {
+    icon: [{ url: "/favicon.png", type: "image/png", sizes: "192x192" }],
+    shortcut: "/favicon.png",
+    apple: "/favicon.png",
+  },
 };
 
 export default async function LocaleLayout({
