@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { createClient } from "@/lib/supabase/client";
 import { getAllCountryNames } from "@/lib/countries";
+import { trackMetaEvent } from "@/lib/meta-pixel";
 import {
   CheckCircle2,
   Send,
@@ -106,6 +107,14 @@ export default function BookingForm({
       );
       return;
     }
+
+    trackMetaEvent("Lead", {
+      content_name: tourTitle,
+      content_category: "tour-booking",
+      content_ids: [String(tourId)],
+      currency: "USD",
+      value: Number(estimatedTotal.toFixed(2)),
+    });
 
     // Trigger instant admin email notification
     fetch("/api/notify-booking", {
@@ -318,6 +327,13 @@ export default function BookingForm({
           href={whatsappDirectUrl}
           target="_blank"
           rel="noopener noreferrer"
+          onClick={() =>
+            trackMetaEvent("Contact", {
+              contact_channel: "WhatsApp",
+              content_name: `Booking Card WhatsApp - ${tourTitle}`,
+              content_ids: [String(tourId)],
+            })
+          }
           className="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs py-3 rounded-xl transition-colors flex items-center justify-center gap-2"
         >
           <MessageCircle className="w-4 h-4" />

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { trackMetaEvent } from "@/lib/meta-pixel";
 
 const WHATSAPP_URL =
   "https://wa.me/201508842101?text=Hello%20Ramess%20Tours%2C%20I%20would%20like%20to%20inquire%20about%20a%20tour%20in%20Egypt.";
@@ -77,6 +78,16 @@ export default function WhatsAppFloatingButton() {
     };
   }, [open]);
 
+  const handleChannelClick = (
+    channel: "WhatsApp" | "Instagram" | "Facebook",
+  ) => {
+    trackMetaEvent("Contact", {
+      contact_channel: channel,
+      content_name: `${channel} Floating Button`,
+    });
+    setOpen(false);
+  };
+
   return (
     <div
       ref={containerRef}
@@ -96,7 +107,7 @@ export default function WhatsAppFloatingButton() {
           target="_blank"
           rel="noopener noreferrer"
           tabIndex={open ? 0 : -1}
-          onClick={() => setOpen(false)}
+          onClick={() => handleChannelClick("WhatsApp")}
           aria-label="WhatsApp"
           className="w-11 h-11 sm:w-auto sm:h-auto sm:px-4 sm:py-2.5 rounded-full bg-[#25D366]/20 hover:bg-[#25D366]/35 backdrop-blur-xs text-[#15803D] border border-[#25D366]/60 shadow-md flex items-center justify-center sm:justify-start gap-2 font-bold text-sm transition-all"
         >
@@ -109,7 +120,7 @@ export default function WhatsAppFloatingButton() {
           target="_blank"
           rel="noopener noreferrer"
           tabIndex={open ? 0 : -1}
-          onClick={() => setOpen(false)}
+          onClick={() => handleChannelClick("Instagram")}
           aria-label="Instagram"
           className="w-11 h-11 sm:w-auto sm:h-auto sm:px-4 sm:py-2.5 rounded-full bg-[#E1306C]/20 hover:bg-[#E1306C]/35 backdrop-blur-xs text-[#BE185D] border border-[#E1306C]/60 shadow-md flex items-center justify-center sm:justify-start gap-2 font-bold text-sm transition-all"
         >
@@ -122,7 +133,7 @@ export default function WhatsAppFloatingButton() {
           target="_blank"
           rel="noopener noreferrer"
           tabIndex={open ? 0 : -1}
-          onClick={() => setOpen(false)}
+          onClick={() => handleChannelClick("Facebook")}
           aria-label="Facebook"
           className="w-11 h-11 sm:w-auto sm:h-auto sm:px-4 sm:py-2.5 rounded-full bg-[#1877F2]/20 hover:bg-[#1877F2]/35 backdrop-blur-xs text-[#1D4ED8] border border-[#1877F2]/60 shadow-md flex items-center justify-center sm:justify-start gap-2 font-bold text-sm transition-all"
         >
