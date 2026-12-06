@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "@/i18n/routing";
+import { trackMetaEvent } from "@/lib/meta-pixel";
 import {
   Compass,
   Calendar,
@@ -172,12 +173,29 @@ export default function CustomTripPage() {
       .join("\n");
   };
 
+  const emitCustomTripLead = (channel: "WhatsApp" | "Email") => {
+    trackMetaEvent("Lead", {
+      content_name: `Custom Trip (${duration})`,
+      content_category: "custom-trip",
+      contact_channel: channel,
+      destinations:
+        selectedDestinations.length > 0
+          ? selectedDestinations.join(", ")
+          : "Flexible",
+      num_adults: adults,
+      num_children: childrenCount,
+      estimated_budget_tier: budget,
+      currency: "USD",
+    });
+  };
+
   const handleWhatsAppSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (arrivalDate && arrivalDate < minArrivalDate) {
       setArrivalDate(minArrivalDate);
       return;
     }
+    emitCustomTripLead("WhatsApp");
     const message = encodeURIComponent(buildTripSummary());
     window.open(`https://wa.me/201508842101?text=${message}`, "_blank");
   };
@@ -187,6 +205,7 @@ export default function CustomTripPage() {
       setArrivalDate(minArrivalDate);
       return;
     }
+    emitCustomTripLead("Email");
     const subject = encodeURIComponent(
       `Custom Egypt Trip Request - ${fullName || "Ramess Tours Guest"} (${duration})`,
     );
